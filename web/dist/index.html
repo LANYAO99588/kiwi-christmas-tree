@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" data-i18n-content="description" content="在雪夜里，用手势亲手点亮一棵圣诞树。">
+<title data-i18n="pageTitle">Golden Christmas · 雪夜里的金光</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<main class="experience">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow" lang="en">Golden Christmas</p>
+      <h1 data-i18n="title">点亮这一夜</h1>
+    </div>
+    <div class="session-controls">
+      <button id="sound" data-i18n="soundOn" class="secondary" type="button" aria-pressed="false">开启声音</button>
+      <button id="camera" data-i18n="cameraOn" class="secondary" type="button">开启摄像头</button>
+      <button id="video-record" class="primary" type="button"><i aria-hidden="true"></i><span id="video-record-label" data-i18n="videoStart">录制视频</span></button>
+      <button id="language" class="secondary language-toggle" type="button" data-i18n-aria-label="switchLanguage">
+        <span lang="zh-Hans">中</span><span aria-hidden="true"> / </span><span lang="en">EN</span>
+      </button>
+    </div>
+  </header>
+    <div class="effects-buttons" data-i18n-aria-label="effectsName" aria-label="用按钮或键盘触发特效">
+      <button type="button" data-effect="snap" aria-keyshortcuts="1" aria-pressed="false"><span data-i18n="snapGesture">打响指</span><strong data-i18n="snapButton">开关灯串</strong><kbd>1</kbd></button>
+      <button type="button" data-effect="stir" aria-keyshortcuts="2"><span data-i18n="stirGesture">食指朝上画圈</span><strong data-i18n="stirButton">点亮丝带</strong><kbd>2</kbd></button>
+      <button type="button" data-effect="wave" aria-keyshortcuts="3"><span data-i18n="waveGesture">挥手</span><strong data-i18n="waveButton">下雪</strong><kbd>3</kbd></button>
+      <button type="button" data-effect="heart" aria-keyshortcuts="4"><span data-i18n="heartGesture">双手比心</span><strong data-i18n="heartButton">爱心喷泉</strong><kbd>4</kbd></button>
+    </div>
+  <section id="stage" class="stage" data-i18n-aria-label="stageName" aria-label="香槟金圣诞树">
+    <div class="art" id="art">
+      <img class="forest" src="assets/forest.jpg" alt="" aria-hidden="true">
+      <div class="sky-tint" aria-hidden="true"></div>
+      <div class="poster-deck">
+        <img class="poster-dark" src="assets/poster-dark.jpg" alt="" aria-hidden="true">
+        <img class="poster" src="assets/poster.jpg" alt="雪松林里的香槟金圣诞树，树下放着烛灯、礼物和一只奇异鸟" fetchpriority="high">
+        <canvas id="effects" class="effects" aria-hidden="true"></canvas>
+      </div>
+      <div id="webgl" class="webgl" aria-hidden="true"></div>
+      <aside id="wish" class="wish" hidden aria-live="polite"><span id="wish-for"></span><p id="wish-text"></p></aside>
+    </div>
+    <div id="camera-feed" class="camera-feed" hidden>
+      <video id="video" playsinline muted data-i18n-aria-label="cameraPreview" aria-label="本地摄像头预览"></video>
+      <span class="camera-caption" data-i18n="cameraCaption">手势镜头</span>
+      <span id="gesture-label" data-i18n="noHand">把手完整放入画面</span>
+    </div>
+    <span id="render-mode" data-i18n="renderLoading" class="render-mode">正在加载 3D</span>
+    <span id="scene-state" data-i18n="sceneLoading" class="scene-state" role="status">正在准备 3D 场景</span>
+    <span id="video-timer" class="video-timer" hidden data-i18n-aria-label="videoTimer" aria-label="录制时长"></span>
+  </section>
+  <div class="feedback">
+    <p id="camera-status" data-i18n="cameraHint" class="status" role="status">打开摄像头后，手势镜头会出现在右上角。</p>
+    <p id="video-status" data-i18n="videoHint" class="status" role="status">录制会收进舞台和已开启的手势镜头、声音。</p>
+    <a id="video-download" data-i18n="videoDownload" hidden>下载视频</a>
+  </div>
+  <section class="extras" data-i18n-aria-label="extrasName" aria-label="分享与调试">
+    <details id="share"><summary data-i18n="shareTitle">把这棵树送给谁</summary>
+      <label><span data-i18n="recipient">名字</span><input id="recipient" maxlength="40" autocomplete="off" data-i18n-placeholder="recipientPlaceholder" placeholder="例如：小鹿"></label>
+      <label><span data-i18n="wishLabel">一句祝福</span><textarea id="message" maxlength="140" rows="2" data-i18n-placeholder="wishPlaceholder" placeholder="愿你有个暖暖的圣诞"></textarea></label>
+      <button id="copy" data-i18n="copyLink" class="secondary" type="button">复制分享链接</button>
+      <p id="share-status" class="status" role="status" hidden></p>
+      <input id="manual-link" hidden readonly data-i18n-aria-label="manualLink" aria-label="可复制的祝福链接">
+    </details>
+    <details id="diagnostics"><summary data-i18n="diagnosticsTitle">手势诊断与回放</summary>
+      <output id="debug" data-i18n="cameraInactive">摄像头未开启</output>
+      <div class="record-actions">
+        <button id="record" data-i18n="gestureStart" type="button" class="secondary" disabled>录手势</button>
+        <button id="replay" data-i18n="replayStart" type="button" class="secondary" disabled>回放</button>
+        <button id="save-recording" data-i18n="gestureExport" type="button" class="secondary" disabled>导出数据</button>
+        <label class="import-recording"><span data-i18n="gestureImport">导入录制</span><input id="load-recording" type="file" accept=".json,application/json"></label>
+      </div>
+      <p id="record-status" data-i18n="gestureHint" class="status" role="status">最多录 30 秒，只有手部关键点，没有视频。</p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
