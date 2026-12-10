@@ -75,6 +75,82 @@ output {display:block;color:var(--muted);font-size:.8rem;padding:0 0 .4rem}
 .wish {position:absolute;z-index:5;left:50%;bottom:8%;transform:translateX(-50%);width:min(77%,24rem);padding:.75rem 1rem;text-align:center;background:#111619ec;border:1px solid #edbd786b;border-radius:4px;overflow-wrap:anywhere}
 .wish span {color:var(--gold);font-size:.87rem}
 .wish p {margin:.35rem 0 0;font:1.15rem/1.4 Georgia,"Songti SC",serif}
+.share-actions {display:flex;flex-wrap:wrap;gap:.55rem;margin:.65rem 0}
+.gift-dialog {
+  --gift-page:min(35vw,48svh,26rem);
+  --gift-flip:1300ms;
+  width:min(calc(var(--gift-page)*2 + 1rem),100%);
+  max-width:100%;max-height:100svh;
+  overflow:visible;
+  padding:0 0 .8rem;
+  border:0;background:transparent;color:var(--ink);
+}
+.gift-dialog::backdrop {background:#030811b8;backdrop-filter:blur(5px)}
+.gift-arrival {animation:gift-arrive .64s cubic-bezier(.18,.86,.33,1.13) both}
+@keyframes gift-arrive {from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:none}}
+.gift-slot {
+  width:calc(var(--gift-page)*2);height:calc(var(--gift-page)*1.30);margin:auto;
+  perspective:calc(var(--gift-page)*3.6);
+}
+.gift-book {
+  width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transform:translateX(-25%);transition:transform var(--gift-flip) cubic-bezier(.27,.63,.24,1);
+}
+.gift-book.open {transform:none}
+.gift-inside,.gift-turn,.gift-face {position:absolute;top:0;height:100%}
+.gift-inside,.gift-turn {left:50%;width:50%}
+.gift-inside {
+  display:grid;align-items:center;overflow:hidden;padding:9% 7%;
+  background:#f7edd7 var(--gift-pages) 93.3% center/215% 113.5%;
+  color:#493126;box-shadow:0 .8rem 2rem #0005;opacity:0;transition:opacity .35s ease;
+}
+.gift-book.open .gift-inside {opacity:1}
+.gift-greeting {max-height:100%;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.gift-greeting h3 {margin:0 0 .8em;font:600 clamp(1.15rem,3vw,2.25rem)/1.25 Georgia,"Songti SC",serif;color:#802f2c}
+.gift-greeting h3:focus {outline:none}
+.gift-greeting p {margin:0;font:400 clamp(.88rem,1.65vw,1.3rem)/1.65 Georgia,"Songti SC",serif;white-space:pre-line}
+.gift-inside::after {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:1;
+  background:linear-gradient(102deg,#332117a8,transparent 54%);
+  transition:opacity .94s ease .17s;
+}
+.gift-book.open .gift-inside::after {opacity:.15}
+.gift-turn {
+  border:0;padding:0;color:inherit;background:none;transform-origin:left center;transform-style:preserve-3d;
+  transition:transform var(--gift-flip) cubic-bezier(.52,.06,.24,1);
+}
+.gift-book.open .gift-turn {transform:rotateY(-180deg);pointer-events:none}
+.gift-face {inset:0;display:block;backface-visibility:hidden}
+.gift-front {background:#f7edd7;box-shadow:0 1.6rem 3.5rem #05080da0}
+.gift-front img {position:absolute;width:116%;height:111%;max-width:none;left:-8%;top:-5.5%;clip-path:inset(5% 6.9%);pointer-events:none}
+.gift-back {background:#f7edd7 var(--gift-pages) 6.7% center/215% 113.5%;transform:rotateY(180deg);box-shadow:0 .8rem 2rem #0005}
+.gift-tag {
+  position:absolute;right:-3%;bottom:11%;padding:.57rem 1.08rem .57rem 1.3rem;
+  border:1px solid #9c423d;border-radius:2px 4px 4px 2px;color:#80342c;background:#f6e4bc;
+  box-shadow:0 6px 14px #28160f43;font:600 clamp(.73rem,2vw,.91rem) Georgia,"Songti SC",serif;
+  transform-origin:0 45%;animation:gift-tag-sway 3.6s ease-in-out infinite;
+}
+.gift-tag::before {content:"";position:absolute;left:.42rem;top:44%;width:.27rem;height:.27rem;border-radius:50%;background:#84534c;box-shadow:0 0 0 1px #b7916c}
+@keyframes gift-tag-sway {0%,100%{transform:rotate(6deg)}50%{transform:rotate(1deg)}}
+.gift-book.open .gift-tag {visibility:hidden}
+.gift-controls {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.55rem;margin:1.45rem 0 0;visibility:hidden;opacity:0;transition:opacity .22s ease}
+.gift-controls.visible {visibility:visible;opacity:1}
+.gift-dialog .status {text-align:center;margin-top:.4rem}
+@media(max-width:640px){
+  .gift-dialog {--gift-page:min(77vw,55svh,23rem);width:min(100%,calc(var(--gift-page) + 2rem))}
+  .gift-slot {width:var(--gift-page)}
+  .gift-book {transform:none}
+  .gift-inside,.gift-turn {left:0;width:100%}
+  .gift-inside {background:#f7edd7 var(--gift-single) center/100% 100%;padding:27% 12% 13%;text-align:center}
+  .gift-greeting h3 {font-size:clamp(1.15rem,6.1vw,1.75rem)}
+  .gift-greeting p {font-size:clamp(.9rem,3.95vw,1.2rem)}
+  .gift-greeting p.long-wish {text-align:left;text-wrap:pretty}
+  .gift-tag {right:-3%;bottom:-.64rem}
+  .gift-turn {transform-origin:center top;transition:transform var(--gift-flip) cubic-bezier(.52,.06,.24,1),opacity .34s ease .78s}
+  .gift-book.open .gift-turn {transform:rotateX(155deg);opacity:0}
+  .gift-back {transform:rotateX(180deg)}
+}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .record-actions {display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.35rem}
 .record-actions button,.import-recording {padding:.36rem .5rem;font-size:.83rem}
 .import-recording {display:inline-flex;align-items:center;margin:0;position:relative;border:1px solid var(--line);color:var(--gold);cursor:pointer}
@@ -93,4 +169,4 @@ output {display:block;color:var(--muted);font-size:.8rem;padding:0 0 .4rem}
   .wish {padding:.25rem}
   .wish span,.wish p {font-size:.75rem}
 }
-@media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important} .gift-arrival,.gift-tag {animation:none}}

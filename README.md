@@ -25,6 +25,11 @@ Allow camera access when asked. No camera? Click the buttons or press **1 – 4*
 Camera frames stay in your browser and are never uploaded.
 摄像头画面只在浏览器里处理，不会上传。
 
+## Send it as a card · 当贺卡送出去
+
+Open **Send this tree to someone**, add a name and a short wish, and copy the link. Whoever opens it first sees a sealed Christmas card (the cover is picked at random), taps the tag to open it and read your wish, then lights up the tree.
+在「把这棵树送给谁」里填名字和一句祝福，复制链接发出去。对方打开先看到一张合着的圣诞贺卡（封面随机），点吊牌拆开看祝福，再去点亮圣诞树。
+
 ## Made by · 制作
 
 Directed by the repo owner, built with two AI collaborators:

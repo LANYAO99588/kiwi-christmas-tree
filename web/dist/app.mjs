@@ -3,6 +3,7 @@ import {createTreeCues} from './tree_cues.mjs';
 import {createVideoRecorder} from './video_recording.mjs';
 import {createSceneAudio} from './scene_audio.mjs';
 import {setupLanguage,setText,t} from './i18n.mjs';
+import {drawGiftCard} from './gift_card.mjs';
 const $=id=>document.getElementById(id);
 setupLanguage($('language'));
 const stage=$('stage'), sceneAudio=createSceneAudio($('sound'),setText);
@@ -178,12 +179,101 @@ function trigger(action){
 
 for(const button of controls)button.addEventListener('click',()=>trigger(button.dataset.effect));
 addEventListener('keydown',event=>{
-  if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.target?.matches?.('input,textarea,select,[contenteditable]'))return;
+  if($('gift-dialog').open||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.target?.matches?.('input,textarea,select,[contenteditable]'))return;
   const kind={'1':'snap','2':'stir','3':'wave','4':'heart'}[event.key];
   if(kind){event.preventDefault();trigger(kind);}
 });
+const giftDialog=$('gift-dialog');
+const giftBook=$('gift-book'), giftTurn=$('gift-turn'), giftInside=$('gift-inside');
+const giftRecipient=$('gift-recipient'), giftMessage=$('gift-message');
+const giftStatus=$('gift-status'), giftDownload=$('download-gift'), giftControls=$('gift-controls');
+const giftCover=$('gift-cover');
+const covers=[giftDialog.dataset.coverWreath,giftDialog.dataset.coverHolly];
+const selectedCover=covers[Math.floor(Math.random()*covers.length)];
+const fromGiftLink=url.searchParams.get('card')==='1'||Boolean(fields.name.value||fields.wish.value);
+let giftTimer=0,giftPreview=false;
+
+function fitGiftMessage(){
+  const lineHeight=Number.parseFloat(getComputedStyle(giftMessage).lineHeight);
+  giftMessage.classList.toggle('long-wish',giftMessage.scrollHeight>lineHeight*2+1);
+}
+new ResizeObserver(fitGiftMessage).observe(giftMessage);
+
+function resetGift(){
+  clearTimeout(giftTimer);
+  giftBook.classList.remove('open');
+  giftTurn.tabIndex=0;
+  giftTurn.setAttribute('aria-expanded','false');
+  giftInside.inert=true;
+  giftInside.setAttribute('aria-hidden','true');
+  giftControls.inert=true;
+  giftControls.classList.remove('visible');
+}
+
+function showGiftCard(preview=false){
+  resetGift();
+  giftPreview=preview;
+  giftDialog.style.setProperty('--gift-pages',`url("${giftDialog.dataset.desktopPaper}")`);
+  giftDialog.style.setProperty('--gift-single',`url("${giftDialog.dataset.mobilePaper}")`);
+  const name=fields.name.value.trim(), wish=fields.wish.value.trim();
+  setText(giftRecipient,name?'wishTo':'wishToYou',{name});
+  setText(giftMessage,wish?'wishCustom':'wishDefault',{wish});
+  giftCover.src=selectedCover;
+  giftStatus.hidden=true;
+  giftDownload.hidden=!preview;
+  if(!giftDialog.open)giftDialog.showModal();
+  fitGiftMessage();
+  giftTurn.focus();
+}
+
+$('preview-gift').addEventListener('click',()=>showGiftCard(true));
+giftTurn.addEventListener('click',()=>{
+  if(giftBook.classList.contains('open'))return;
+  giftBook.classList.add('open');
+  giftTurn.setAttribute('aria-expanded','true');
+  giftTurn.tabIndex=-1;
+  const duration=Number.parseInt(getComputedStyle(giftDialog).getPropertyValue('--gift-flip'),10);
+  giftTimer=setTimeout(()=>{
+    giftInside.inert=false;
+    giftInside.setAttribute('aria-hidden','false');
+    giftControls.inert=false;
+    giftControls.classList.add('visible');
+    giftRecipient.focus({preventScroll:true});
+  },reduced.matches?0:duration);
+});
+giftDialog.addEventListener('close',()=>{
+  resetGift();
+  if(giftPreview)$('preview-gift').focus({preventScroll:true});
+  else stage.focus();
+});
+giftDownload.addEventListener('click',async()=>{
+  giftStatus.hidden=true;
+  giftDownload.disabled=true;
+  const finish=key=>{
+    setText(giftStatus,key);
+    giftStatus.hidden=false;
+    giftDownload.disabled=false;
+  };
+  try{
+    const paper=new Image();
+    paper.src=giftDialog.dataset.mobilePaper;
+    await paper.decode();
+    const canvas=document.createElement('canvas');
+    drawGiftCard(canvas,paper,{recipient:giftRecipient.textContent,wish:giftMessage.textContent});
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob){finish('giftDownloadFailed');return;}
+    const href=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=href;
+    link.download='Kiwi-Christmas-Card.png';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(href),1000);
+    finish('giftDownloaded');
+  }catch{finish('giftDownloadFailed');}
+});
+
 $('copy').addEventListener('click',async()=>{
   const link=new URL(location.href);link.search='';link.hash='';
+  link.searchParams.set('card','1');
   for(const [key,field] of Object.entries(fields))if(field.value.trim())link.searchParams.set(key,field.value.trim());
   const status=$('share-status');status.hidden=false;
   if(location.protocol==='file:'){setText(status,'localShare');return;}
@@ -196,7 +286,10 @@ $('copy').addEventListener('click',async()=>{
     setText(status,'linkSelected');
   }
 });
-if(fields.name.value||fields.wish.value)showWish();
+if(fromGiftLink){
+  $('share').open=true;
+  showGiftCard();
+}
 
 const video=$('video'), switcher=$('camera'), cameraStatus=$('camera-status'), debug=$('debug');
 let landmarker, stream, cameraFrame=0, lastFrame=-1, lastTime=0, recognize=createMotionRecognizer();

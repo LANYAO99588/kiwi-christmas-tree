@@ -31,7 +31,7 @@
       <button type="button" data-effect="wave" aria-keyshortcuts="3"><span data-i18n="waveGesture">挥手</span><strong data-i18n="waveButton">下雪</strong><kbd>3</kbd></button>
       <button type="button" data-effect="heart" aria-keyshortcuts="4"><span data-i18n="heartGesture">双手比心</span><strong data-i18n="heartButton">爱心喷泉</strong><kbd>4</kbd></button>
     </div>
-  <section id="stage" class="stage" data-i18n-aria-label="stageName" aria-label="香槟金圣诞树">
+  <section id="stage" class="stage" tabindex="-1" data-i18n-aria-label="stageName" aria-label="香槟金圣诞树">
     <div class="art" id="art">
       <img class="forest" src="assets/forest.jpg" alt="" aria-hidden="true">
       <div class="sky-tint" aria-hidden="true"></div>
@@ -61,7 +61,10 @@
     <details id="share"><summary data-i18n="shareTitle">把这棵树送给谁</summary>
       <label><span data-i18n="recipient">名字</span><input id="recipient" maxlength="40" autocomplete="off" data-i18n-placeholder="recipientPlaceholder" placeholder="例如：小鹿"></label>
       <label><span data-i18n="wishLabel">一句祝福</span><textarea id="message" maxlength="140" rows="2" data-i18n-placeholder="wishPlaceholder" placeholder="愿你有个暖暖的圣诞"></textarea></label>
-      <button id="copy" data-i18n="copyLink" class="secondary" type="button">复制分享链接</button>
+      <div class="share-actions">
+        <button id="preview-gift" data-i18n="giftPreview" class="primary" type="button">预览贺卡</button>
+        <button id="copy" data-i18n="copyLink" class="secondary" type="button">复制分享链接</button>
+      </div>
       <p id="share-status" class="status" role="status" hidden></p>
       <input id="manual-link" hidden readonly data-i18n-aria-label="manualLink" aria-label="可复制的祝福链接">
     </details>
@@ -76,6 +79,38 @@
       <p id="record-status" data-i18n="gestureHint" class="status" role="status">最多录 30 秒，只有手部关键点，没有视频。</p>
     </details>
   </section>
+  <dialog id="gift-dialog" class="gift-dialog" aria-labelledby="gift-dialog-title"
+    data-cover-wreath="assets/card-wreath.jpg" data-cover-holly="assets/card-holly.jpg"
+    data-mobile-paper="assets/card-mobile.jpg" data-desktop-paper="assets/card-desktop.jpg">
+    <h2 id="gift-dialog-title" class="sr-only" data-i18n="giftDialogTitle">圣诞贺卡</h2>
+    <div class="gift-arrival">
+      <div class="gift-slot">
+        <div id="gift-book" class="gift-book">
+          <section id="gift-inside" class="gift-inside" aria-hidden="true" aria-labelledby="gift-recipient" inert>
+            <div class="gift-greeting">
+              <h3 id="gift-recipient" tabindex="-1"></h3>
+              <p id="gift-message"></p>
+            </div>
+          </section>
+          <button id="gift-turn" class="gift-turn" type="button" aria-controls="gift-inside" aria-expanded="false"
+            data-i18n-aria-label="giftUnfold" aria-label="拆开贺卡">
+            <span class="gift-face gift-front" aria-hidden="true">
+              <img id="gift-cover" alt="" draggable="false">
+              <span class="gift-tag" data-i18n="giftUnfold">拆开贺卡</span>
+            </span>
+            <span class="gift-face gift-back" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="gift-controls" class="gift-controls" inert>
+      <form method="dialog">
+        <button id="gift-tree" class="primary" type="submit" data-i18n="giftClose">去点亮圣诞树</button>
+      </form>
+      <button id="download-gift" class="secondary" type="button" data-i18n="giftDownload" hidden>下载图片</button>
+    </div>
+    <p id="gift-status" class="status" role="status" hidden></p>
+  </dialog>
 </main>
 </body>
 </html>
