@@ -109,6 +109,11 @@ const messages={
 const storageKey='kiwi-christmas-language';
 const parameters=new WeakMap();
 let language='en';
+const supported=value=>value==='zh'||value==='en';
+
+export function currentLanguage(){
+  return language;
+}
 
 export function t(key,values={}){
   return messages[key][language==='zh' ? 0 : 1].replace(/\{(\w+)\}/g,(_,name)=>values[name]??'');
@@ -134,8 +139,10 @@ export function setText(element,key,params){
 export function setupLanguage(button){
   let saved;
   try{saved=localStorage.getItem(storageKey);}catch{}
+  const url=new URL(location.href);
+  const requested=url.searchParams.get('lang');
   const preferred=navigator.languages?.[0]||navigator.language||'en';
-  language=saved==='zh'||saved==='en' ? saved : (/^zh(?:-|$)/i.test(preferred) ? 'zh' : 'en');
+  language=supported(requested) ? requested : supported(saved) ? saved : (/^zh(?:-|$)/i.test(preferred) ? 'zh' : 'en');
 
   function apply(){
     document.documentElement.lang=language==='zh' ? 'zh-Hans' : 'en';
@@ -150,6 +157,10 @@ export function setupLanguage(button){
   button.addEventListener('click',()=>{
     language=language==='zh' ? 'en' : 'zh';
     try{localStorage.setItem(storageKey,language);}catch{}
+    if(supported(requested)){
+      url.searchParams.set('lang',language);
+      try{history.replaceState(history.state,'',url.href);}catch{}
+    }
     apply();
   });
   apply();

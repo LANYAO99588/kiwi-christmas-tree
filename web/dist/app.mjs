@@ -2,7 +2,7 @@ import {createMotionRecognizer,loadLandmarker,snapshotHands,readRecording,MAX_RE
 import {createTreeCues} from './tree_cues.mjs';
 import {createVideoRecorder} from './video_recording.mjs';
 import {createSceneAudio} from './scene_audio.mjs';
-import {setupLanguage,setText,t} from './i18n.mjs';
+import {currentLanguage,setupLanguage,setText,t} from './i18n.mjs';
 import {drawGiftCard} from './gift_card.mjs';
 const $=id=>document.getElementById(id);
 setupLanguage($('language'));
@@ -274,6 +274,7 @@ giftDownload.addEventListener('click',async()=>{
 $('copy').addEventListener('click',async()=>{
   const link=new URL(location.href);link.search='';link.hash='';
   link.searchParams.set('card','1');
+  link.searchParams.set('lang',currentLanguage());
   for(const [key,field] of Object.entries(fields))if(field.value.trim())link.searchParams.set(key,field.value.trim());
   const status=$('share-status');status.hidden=false;
   if(location.protocol==='file:'){setText(status,'localShare');return;}
